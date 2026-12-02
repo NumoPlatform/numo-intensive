@@ -32,6 +32,7 @@ export function middleware(request: NextRequest) {
   const destination = request.nextUrl.clone();
   if (welcome) destination.pathname = "/numo-welcome.html";
   const response = welcome ? NextResponse.rewrite(destination) : NextResponse.next();
+  const welcomeDocument = welcome || request.nextUrl.pathname === "/numo-welcome.html";
   const scriptSources = ["'self'", "'unsafe-inline'"];
 
   // React Fast Refresh evaluates the development bundle at runtime. Keep that
@@ -58,9 +59,9 @@ export function middleware(request: NextRequest) {
       "frame-ancestors 'none'",
       "object-src 'none'",
       `script-src ${scriptSources.join(" ")}`,
-      "style-src 'self' 'unsafe-inline'",
+      welcomeDocument ? "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com" : "style-src 'self' 'unsafe-inline'",
       "img-src 'self' data: blob: https:",
-      "font-src 'self' data:",
+      welcomeDocument ? "font-src 'self' data: https://fonts.gstatic.com" : "font-src 'self' data:",
       "connect-src 'self'",
       "worker-src 'self' blob:",
       "manifest-src 'self'",
