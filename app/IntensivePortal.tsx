@@ -2,7 +2,6 @@
 
 import type { FormEvent } from "react";
 import NumoBrand from "@/app/components/NumoBrand";
-import LoginShowcase from "@/app/components/LoginShowcase";
 import { BRAND } from "@/lib/brand";
 import { intensiveFetch } from "@/lib/intensive/client";
 import { courseCover, courseVisual } from "@/lib/intensive/ui";
@@ -320,21 +319,25 @@ export default function IntensivePortal() {
         <div className="pointer-events-none absolute -left-48 top-12 h-[32rem] w-[32rem] rounded-full border border-[#B1785C]/15" aria-hidden="true" />
         <div className="pointer-events-none absolute -right-32 top-64 h-[35rem] w-[35rem] rounded-full border border-[#6366F1]/10" aria-hidden="true" />
         <div className="relative mx-auto w-full max-w-[1150px]">
-          <header className="numo-student-login-hero numo-deluxe-entry-hero relative overflow-hidden rounded-t-[2.6rem] rounded-b-[2rem] border border-white/90 bg-[#f7f9ff] sm:rounded-[2.7rem]">
-            <div className="relative aspect-[941/455] w-full overflow-hidden">
-              <img
-                src="/login-hero"
-                alt="محاكي نمو الأكاديمي — أيقونات الاختبارات والمقررات والتقويم والإنجازات حول حاسوب أكاديمي"
-                width={941}
-                height={1672}
-                decoding="async"
-                fetchPriority="high"
-                className="absolute inset-x-0 top-0 h-auto w-full max-w-none"
-              />
-            </div>
-          </header>
-
-          <LoginShowcase />
+          <iframe
+            title="واجهة نمو الترحيبية"
+            src="/numo-welcome-v28.html"
+            className="block w-full border-0"
+            style={{ height: "1000px" }}
+            onLoad={(event) => {
+              const frame = event.currentTarget;
+              const doc = frame.contentDocument;
+              if (!doc) return;
+              const resize = () => {
+                if (!frame.isConnected) return;
+                frame.style.height = Math.ceil(doc.body.getBoundingClientRect().height + 2) + "px";
+              };
+              resize();
+              const observer = new ResizeObserver(resize);
+              observer.observe(doc.body);
+              frame.contentWindow?.addEventListener("pagehide", () => observer.disconnect(), { once: true });
+            }}
+          />
 
           <form
             id="numo-login-form"
