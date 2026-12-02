@@ -314,18 +314,6 @@ export default function IntensivePortal() {
     );
   }, [data]);
 
-  // The approved public welcome is isolated from the authenticated portal and login form.
-  if (stage === "login" && typeof window !== "undefined" &&
-      new URLSearchParams(window.location.search).get("login") !== "1") {
-    return (
-      <iframe
-        src="/numo-welcome-final.html"
-        title="بوابة الطالب التفاعلية — محاكي نُمو"
-        style={{ display: "block", width: "100%", height: "100dvh", border: 0 }}
-      />
-    );
-  }
-
   if (stage !== "portal") {
     return (
       <div className="numo-student-login numo-deluxe-entry relative min-h-screen overflow-hidden px-0 pb-8 pt-0 text-[#1F2B5E] sm:px-4 sm:pb-14 sm:pt-4">
