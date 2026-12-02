@@ -25,7 +25,15 @@ export function middleware(request: NextRequest) {
     );
   }
 
-  const response = NextResponse.next();
+  // Welcome page is isolated from the existing simulator and its API routes.
+  const isHome = request.nextUrl.pathname === "/" && request.method === "GET";
+  const entering = isHome && request.nextUrl.searchParams.get("enter") === "1";
+  const welcome = isHome && !entering && !request.cookies.has("numo_welcome_entered") && request.nextUrl.search === "";
+  const destination = request.nextUrl.clone();
+  if (entering) destination.searchParams.delete("enter");
+  if (welcome) destination.pathname = "/numo-welcome.html";
+  const response = entering ? NextResponse.redirect(destination) : welcome ? NextResponse.rewrite(destination) : NextResponse.next();
+  if (entering) response.cookies.set("numo_welcome_entered", "1", { path: "/", httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production" });
   const scriptSources = ["'self'", "'unsafe-inline'"];
 
   // React Fast Refresh evaluates the development bundle at runtime. Keep that
