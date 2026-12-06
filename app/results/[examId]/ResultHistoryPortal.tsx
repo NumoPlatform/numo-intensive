@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 
 import { useEffect, useMemo, useState } from "react";
 import { useParams } from "next/navigation";
@@ -94,7 +95,7 @@ export default function ResultHistoryPortal() {
         });
         const payload = await response.json();
         if (response.status === 401 || response.status === 403) {
-          window.location.replace("/");
+          window.location.replace("/?enter=1");
           return;
         }
         if (!response.ok) throw new Error(payload.message || "تعذر تحميل سجل النتائج.");
@@ -135,7 +136,7 @@ export default function ResultHistoryPortal() {
           <ShieldCheck className="mx-auto mb-3 text-rose-600" />
           <h1 className="text-xl font-black text-[#1F2B5E]">تعذر عرض سجل النتائج</h1>
           <p className="mt-2 text-sm leading-7 text-[#73788d]">{error || "حاول مرة أخرى بعد قليل."}</p>
-          <a href="/" className="btn mt-5">العودة إلى مُحاكي نُمو</a>
+          <Link href="/?enter=1" className="btn mt-5">العودة إلى مُحاكي نُمو</Link>
         </div>
       </div>
     );
@@ -150,7 +151,7 @@ export default function ResultHistoryPortal() {
       <div className="mx-auto max-w-6xl">
         <div className="mb-5">
           <StudentBackNavigation
-            backHref={data.course?.id ? "/course/" + data.course.id : "/"}
+            backHref={data.course?.id ? "/course/" + data.course.id : "/?enter=1"}
             backLabel="العودة إلى المادة"
             context={data.exam.title}
           />
@@ -175,9 +176,9 @@ export default function ResultHistoryPortal() {
             </div>
 
             {canRetry ? (
-              <a href={"/exam/" + data.exam.id} className="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-3 text-sm font-black text-[#1F2B5E]">
+              <Link href={"/exam/" + data.exam.id} className="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-3 text-sm font-black text-[#1F2B5E]">
                 <RotateCcw size={17} /> ابدأ محاولة جديدة
-              </a>
+              </Link>
             ) : null}
           </div>
         </header>
@@ -281,7 +282,7 @@ export default function ResultHistoryPortal() {
               <BarChart3 className="mx-auto mb-3 text-[#B1785C]" />
               <h2 className="text-lg font-black">لا توجد محاولات حتى الآن</h2>
               <p className="mt-1 text-sm text-[#74798d]">ابدأ الاختبار لإنشاء أول نتيجة لك.</p>
-              {isOpen ? <a href={"/exam/" + data.exam.id} className="btn mt-5">ابدأ الاختبار</a> : null}
+              {isOpen ? <Link href={"/exam/" + data.exam.id} className="btn mt-5">ابدأ الاختبار</Link> : null}
             </div>
           )}
         </section>

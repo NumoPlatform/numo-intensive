@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 
 import { useEffect, useMemo, useState } from "react";
 import WritingLab from "./WritingLab";
@@ -109,7 +110,7 @@ export default function CoursePortal() {
         const stage = new URLSearchParams(window.location.search).get("stage");
         if (stage === "QUIZ 1" || stage === "QUIZ 2" || stage === "FINAL") { setIntensiveStage(stage); setFoundationExplore(true); }
       })
-      .catch(() => window.location.replace("/"))
+      .catch(() => window.location.replace("/?enter=1"))
       .finally(() => setLoading(false));
   }, []);
 
@@ -141,7 +142,7 @@ export default function CoursePortal() {
           <BookOpenCheck className="mx-auto mb-4 text-[#B1785C]" size={36} />
           <h1 className="text-2xl font-black">المقرر غير متاح</h1>
           <p className="mt-2 text-sm leading-7 text-[#777c8f]">قد يكون التسجيل في المقرر منتهيا أو تمت إزالته من حسابك.</p>
-          <a href="/" className="btn mt-5 w-full"><ArrowRight size={17} /> العودة للرئيسية</a>
+          <Link href="/?enter=1" className="btn mt-5 w-full"><ArrowRight size={17} /> العودة للرئيسية</Link>
         </div>
       </main>
     );
@@ -238,7 +239,7 @@ export default function CoursePortal() {
       <div className="mx-auto max-w-7xl">
         <div className="sticky top-0 z-40 mb-5">
           <StudentBackNavigation
-            backHref="/"
+            backHref="/?enter=1"
             backLabel="العودة إلى مقرراتي"
             context={displayCourseCode}
           />
@@ -360,7 +361,7 @@ export default function CoursePortal() {
                 const stageExams=exams.filter(e=>e.category.trim().toUpperCase()===el112Stage||(el112Stage==="MIDTERM"&&e.category.trim().toUpperCase()==="QUIZ 2"));
                 const matches=courseSections.filter(s=>stageExams.some(e=>e.id===s.exam_id)&&s.title.trim().toLowerCase()===name.toLowerCase());
                 const lab=name==="Writing"&&el112Stage==="FINAL";
-                return <NumoExamCard key={name} number={String(i+1).padStart(2,"0")} title={name} course={displayCourseCode+" · "+el112Stage} meta={["Grammar Mastery","Word Mastery","Reading Skills","Academic Writing Lab"][i]} onSelect={lab?()=>setWritingOpen(true):undefined} href={!lab&&matches.length===1&&stageExams.some(e=>e.id===matches[0].exam_id&&e.status==="LIVE"&&Date.now()>=new Date(e.starts_at).getTime()&&Date.now()<=new Date(e.ends_at).getTime())?"/exam/"+matches[0].exam_id+"?section="+matches[0].id:undefined} cta="Start Practice">{!lab&&matches.map(section=><div key={section.id} className="text-sm">{section.question_count??0} سؤال · {section.time_limit_minutes} دقيقة{matches.length>1&&stageExams.some(e=>e.id===section.exam_id&&e.status==="LIVE"&&Date.now()>=new Date(e.starts_at).getTime()&&Date.now()<=new Date(e.ends_at).getTime())&&<a className="block underline" href={"/exam/"+section.exam_id+"?section="+section.id}>Start Practice</a>}</div>)}</NumoExamCard>
+                return <NumoExamCard key={name} number={String(i+1).padStart(2,"0")} title={name} course={displayCourseCode+" · "+el112Stage} meta={["Grammar Mastery","Word Mastery","Reading Skills","Academic Writing Lab"][i]} onSelect={lab?()=>setWritingOpen(true):undefined} href={!lab&&matches.length===1&&stageExams.some(e=>e.id===matches[0].exam_id&&e.status==="LIVE"&&Date.now()>=new Date(e.starts_at).getTime()&&Date.now()<=new Date(e.ends_at).getTime())?"/exam/"+matches[0].exam_id+"?section="+matches[0].id:undefined} cta="Start Practice">{!lab&&matches.map(section=><div key={section.id} className="text-sm">{section.question_count??0} سؤال · {section.time_limit_minutes} دقيقة{matches.length>1&&stageExams.some(e=>e.id===section.exam_id&&e.status==="LIVE"&&Date.now()>=new Date(e.starts_at).getTime()&&Date.now()<=new Date(e.ends_at).getTime())&&<Link className="block underline" href={"/exam/"+section.exam_id+"?section="+section.id}>Start Practice</Link>}</div>)}</NumoExamCard>
               })}
             </div>}
             {el112Stage==="FINAL"&&writingOpen&&<WritingLab onBack={()=>setWritingOpen(false)}/>}
@@ -371,7 +372,7 @@ export default function CoursePortal() {
             {(["Grammar","Vocabulary","Reading"] as const).map((name,i)=>{
               const Icon=[SpellCheck,BookA,BookOpen][i];
               const matches=courseSections.filter(section=>selectedStageExams.some(exam=>exam.id===section.exam_id)&&section.title.trim().toLowerCase()===name.toLowerCase());
-              return <NumoExamCard key={name} number={String(i+1).padStart(2,"0")} title={name} course={displayCourseCode+" · QUIZ 1"} meta={["Grammar Mastery","Word Mastery","Reading Skills"][i]} href={matches.length===1&&selectedStageExams.some(e=>e.id===matches[0].exam_id&&e.status==="LIVE"&&Date.now()>=new Date(e.starts_at).getTime()&&Date.now()<=new Date(e.ends_at).getTime())?"/exam/"+matches[0].exam_id+"?section="+matches[0].id:undefined} cta="Start Practice">{matches.map(section=><div key={section.id} className="text-sm">{section.question_count??0} سؤال · {section.time_limit_minutes} دقيقة{matches.length>1&&selectedStageExams.some(e=>e.id===section.exam_id&&e.status==="LIVE"&&Date.now()>=new Date(e.starts_at).getTime()&&Date.now()<=new Date(e.ends_at).getTime())&&<a className="block underline" href={"/exam/"+section.exam_id+"?section="+section.id}>Start Practice</a>}</div>)}</NumoExamCard>
+              return <NumoExamCard key={name} number={String(i+1).padStart(2,"0")} title={name} course={displayCourseCode+" · QUIZ 1"} meta={["Grammar Mastery","Word Mastery","Reading Skills"][i]} href={matches.length===1&&selectedStageExams.some(e=>e.id===matches[0].exam_id&&e.status==="LIVE"&&Date.now()>=new Date(e.starts_at).getTime()&&Date.now()<=new Date(e.ends_at).getTime())?"/exam/"+matches[0].exam_id+"?section="+matches[0].id:undefined} cta="Start Practice">{matches.map(section=><div key={section.id} className="text-sm">{section.question_count??0} سؤال · {section.time_limit_minutes} دقيقة{matches.length>1&&selectedStageExams.some(e=>e.id===section.exam_id&&e.status==="LIVE"&&Date.now()>=new Date(e.starts_at).getTime()&&Date.now()<=new Date(e.ends_at).getTime())&&<Link className="block underline" href={"/exam/"+section.exam_id+"?section="+section.id}>Start Practice</Link>}</div>)}</NumoExamCard>
             })}
           </section>
         ) : isFoundationThreeStage && intensiveStage !== "QUIZ 2" ? (
@@ -466,7 +467,7 @@ export default function CoursePortal() {
                     : "اكتملت المحاولات";
 
               return (
-                <NumoExamCard key={definition.category} number={definition.number} title={definition.title} course={displayCourseCode} meta={questionCount+" سؤال · "+(exam?.duration_minutes??definition.duration)+" دقيقة"} locked={!canEnter} href={exam?"/exam/"+exam.id:undefined} cta={usedAttempts>0?"إعادة المحاولة":"دخول الاختبار"} secondary={exam&&results.length?<a href={"/results/"+exam.id} className="text-sm font-bold text-white underline">سجل النتائج</a>:null}><div className="text-sm leading-7">{availabilityLabel} · {unlimitedAttempts?"محاولات غير محدودة":remaining+" محاولات متبقية"}{bestResult&&<p>أفضل درجة: {bestResult.percentage}%</p>}</div></NumoExamCard>
+                <NumoExamCard key={definition.category} number={definition.number} title={definition.title} course={displayCourseCode} meta={questionCount+" سؤال · "+(exam?.duration_minutes??definition.duration)+" دقيقة"} locked={!canEnter} href={exam?"/exam/"+exam.id:undefined} cta={usedAttempts>0?"إعادة المحاولة":"دخول الاختبار"} secondary={exam&&results.length?<Link href={"/results/"+exam.id} className="text-sm font-bold text-white underline">سجل النتائج</Link>:null}><div className="text-sm leading-7">{availabilityLabel} · {unlimitedAttempts?"محاولات غير محدودة":remaining+" محاولات متبقية"}{bestResult&&<p>أفضل درجة: {bestResult.percentage}%</p>}</div></NumoExamCard>
               );
             })
           ) : (isEl097Quiz2 || isEl099Quiz2) ? (
@@ -633,14 +634,14 @@ export default function CoursePortal() {
                     </div>
 
                     {finalized && !unlimitedAttempts ? (
-                      <a href={"/results/" + exam.id} className="btn mt-4 w-full">
+                      <Link href={"/results/" + exam.id} className="btn mt-4 w-full">
                         <Award size={17} /> عرض النتيجة النهائية
-                      </a>
+                      </Link>
                     ) : isOpen && (unlimitedAttempts || remaining > 0 || inProgress) ? (
-                      <a href={"/exam/" + exam.id} className="btn mt-4 w-full">
+                      <Link href={"/exam/" + exam.id} className="btn mt-4 w-full">
                         {usedSectionAttempts > 0 ? <RotateCcw size={17} /> : <PlayCircle size={17} />}
                         {finalized ? "إعادة الاختبار" : usedSectionAttempts > 0 ? "عرض النتيجة / إعادة المحاولة" : "اختيار هذا Section"}
-                      </a>
+                      </Link>
                     ) : (
                       <div className="mt-4 rounded-xl bg-[#f0eff4] px-4 py-3 text-center text-xs font-black text-[#7b8092]">
                         {!isOpen ? "القسم غير متاح حاليا" : "تم استخدام جميع المحاولات"}
@@ -648,9 +649,9 @@ export default function CoursePortal() {
                     )}
 
                     {results.length ? (
-                      <a href={"/results/" + exam.id} className="mt-3 flex items-center justify-center gap-2 rounded-xl border border-[#ddd8e5] bg-white px-4 py-3 text-xs font-black">
+                      <Link href={"/results/" + exam.id} className="mt-3 flex items-center justify-center gap-2 rounded-xl border border-[#ddd8e5] bg-white px-4 py-3 text-xs font-black">
                         <History size={15} /> سجل النتائج
-                      </a>
+                      </Link>
                     ) : null}
                   </div>
                 </article>

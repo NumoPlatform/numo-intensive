@@ -292,7 +292,7 @@ export default function ExamRunner() {
       const response = await intensiveFetch("/api/dashboard", { cache: "no-store" });
       const payload = await response.json();
       if (!response.ok) {
-        window.location.replace("/");
+        window.location.replace("/?enter=1");
         return;
       }
       const found = (payload.exams as ExamInfo[]).find((item) => item.id === examId);
@@ -481,7 +481,7 @@ export default function ExamRunner() {
     setSaveState("saved");
   }, [answers, attempt, flags, writingAssessment]);
 
-  const courseBackHref = exam?.course_id ? "/course/" + exam.course_id : "/";
+  const courseBackHref = exam?.course_id ? "/course/" + exam.course_id : "/?enter=1";
 
   // Never navigate to external browser history; go to the exact course the
   // student opened. During a timed section, flush all pending answers first.
@@ -1811,7 +1811,7 @@ export default function ExamRunner() {
             active
             busy={exitingExam}
             onBack={() => void navigateOutOfExam()}
-            onHome={() => void navigateOutOfExam("/")}
+            onHome={() => void navigateOutOfExam("/?enter=1")}
           />
           <header className="numo-hero-radiance mt-5 overflow-hidden rounded-[2rem] border border-white/15 bg-[linear-gradient(135deg,#17204B,#1F2B5E_58%,#303B78)] px-5 py-7 text-white shadow-[0_25px_60px_rgba(31,43,94,.18)] sm:px-9 sm:py-9">
             <div className="flex flex-wrap items-center justify-between gap-3">
@@ -1933,7 +1933,7 @@ export default function ExamRunner() {
             active
             busy={exitingExam}
             onBack={() => void navigateOutOfExam()}
-            onHome={() => void navigateOutOfExam("/")}
+            onHome={() => void navigateOutOfExam("/?enter=1")}
             compact
           />
         </div>

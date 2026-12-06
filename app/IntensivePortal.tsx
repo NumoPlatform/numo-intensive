@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 
 import type { FormEvent } from "react";
 import NumoBrand from "@/app/components/NumoBrand";
@@ -583,7 +584,7 @@ export default function IntensivePortal() {
     const cover = courseCover(course.code, course.default_cover_url);
 
     return (
-      <a
+      <Link
         key={course.id}
         href={"/course/" + course.id}
         className="numo-course-card numo-metal-border group relative isolate overflow-hidden rounded-[2rem] border border-[#B1785C]/25 bg-white shadow-[0_18px_50px_rgba(31,43,94,.12)] ring-1 ring-[#e8e3ec] transition-shadow duration-300 hover:shadow-[0_24px_60px_rgba(31,43,94,.22)] focus-visible:outline focus-visible:outline-4 focus-visible:outline-[#6366F1] motion-reduce:transition-none"
@@ -665,7 +666,7 @@ export default function IntensivePortal() {
             </span>
           </div>
         </div>
-      </a>
+      </Link>
     );
   }
 
@@ -777,12 +778,12 @@ export default function IntensivePortal() {
                   <BookOpenCheck size={18} /> استعرض مقرراتي
                 </a>
                 {nextAction ? (
-                  <a
+                  <Link
                     href={"/exam/" + nextAction.exam.id}
                     className="inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl border border-white/20 bg-white/10 px-5 text-sm font-black text-white backdrop-blur transition hover:bg-white/15"
                   >
                     <PlayCircle size={18} /> ابدأ الاختبار المتاح
-                  </a>
+                  </Link>
                 ) : null}
               </div>
 
@@ -1114,7 +1115,7 @@ export default function IntensivePortal() {
 
                 <div className="flex flex-wrap items-center gap-2 lg:justify-end">
                   {assignedCourseIds.has(activeCarouselCourse.id) ? (
-                    <a
+                    <Link
                       href={"/course/" + activeCarouselCourse.id}
                       className="numo-primary-cta group relative inline-flex min-h-16 flex-1 items-center justify-center gap-3 rounded-[1.15rem] px-7 text-[15px] font-black sm:flex-none"
                     >
@@ -1127,7 +1128,7 @@ export default function IntensivePortal() {
                         <span className="mt-0.5 block text-[9px] font-bold tracking-[.12em] text-white/60" dir="ltr">OPEN COURSE</span>
                       </span>
                       <ChevronLeft className="relative transition-transform duration-300 group-hover:-translate-x-1" size={18} />
-                    </a>
+                    </Link>
                   ) : (
                     <div className="inline-flex min-h-12 flex-1 items-center justify-center rounded-2xl border border-[#eadbd3] bg-[#fff8f4] px-5 text-sm font-black text-[#9a6249] sm:flex-none">
                       يمنح من مدير النظام
@@ -1176,7 +1177,7 @@ export default function IntensivePortal() {
                 </div>
                 <div className="flex flex-wrap gap-2">
                   {nextAction ? (
-                    <a
+                    <Link
                       href={"/exam/" + nextAction.exam.id}
                       className="group relative inline-flex min-h-16 items-center justify-center gap-3 overflow-hidden rounded-[1.15rem] border border-[#E5AF94]/70 bg-[linear-gradient(135deg,#744431_0%,#9C6047_36%,#B1785C_72%,#C88768_100%)] px-7 text-[15px] font-black text-white shadow-[0_20px_46px_rgba(177,120,92,.32),0_1px_0_rgba(255,255,255,.15)_inset] transition duration-300  hover:shadow-[0_26px_58px_rgba(177,120,92,.40)]"
                     >
@@ -1191,7 +1192,7 @@ export default function IntensivePortal() {
                         </span>
                       </span>
                       <ChevronLeft className="relative transition-transform duration-300 group-hover:-translate-x-1" size={18} />
-                    </a>
+                    </Link>
                   ) : null}
                   <a
                     href="#course-portfolio"

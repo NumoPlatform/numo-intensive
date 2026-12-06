@@ -54,7 +54,7 @@ export default function StudentBackNavigation({
             {buttonContent}
           </button>
         ) : (
-          <Link href={backHref} className={buttonClass} aria-label={backLabel}>
+          <Link href={backHref === "/" ? "/?enter=1" : backHref} className={buttonClass} aria-label={backLabel}>
             {buttonContent}
           </Link>
         )}
@@ -72,7 +72,7 @@ export default function StudentBackNavigation({
             <span className="hidden sm:inline">لوحة الطالب</span>
           </button>
         ) : (
-          <Link href="/" className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-xl border border-[#e6e2e9] bg-[#f7f8fc] px-3 text-xs font-black text-[#1F2B5E] transition-colors hover:bg-[#ecedf7] focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-[#6366F1]" aria-label="العودة إلى لوحة الطالب">
+          <Link href="/?enter=1" className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-xl border border-[#e6e2e9] bg-[#f7f8fc] px-3 text-xs font-black text-[#1F2B5E] transition-colors hover:bg-[#ecedf7] focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-[#6366F1]" aria-label="العودة إلى لوحة الطالب">
             <LayoutDashboard size={18} aria-hidden="true" />
             <span className="hidden sm:inline">لوحة الطالب</span>
           </Link>

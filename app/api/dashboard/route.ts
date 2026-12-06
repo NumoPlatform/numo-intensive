@@ -77,18 +77,6 @@ export async function GET(request: NextRequest) {
     }
   }
 
-  if (auth.profile.role === "STUDENT") {
-    try {
-      await userRequest<number>(
-        auth.accessToken,
-        "/rest/v1/rpc/intensive_release_due_results",
-        { method: "POST", body: "{}" },
-      );
-    } catch {
-      // Result release maintenance should never block the student dashboard.
-    }
-  }
-
   const today = intensiveTodayRiyadh();
   const enrollQuery = new URLSearchParams({
     select: "course_id,expiration_date",
@@ -97,36 +85,33 @@ export async function GET(request: NextRequest) {
     start_date: "lte." + today,
     or: "(expiration_date.is.null,expiration_date.gte." + today + ")",
   });
-  const enrollments =
-    auth.profile.role === "STUDENT"
-      ? await serviceRequest<Enrollment[]>("/rest/v1/intensive_enrollments?" + enrollQuery.toString())
-      : [];
-
-  const courseIds = enrollments.map((item) => item.course_id);
-  let courses: Course[] = [];
-  let catalogCourses: Course[] = [];
-  let exams: Exam[] = [];
-  let sections: Section[] = [];
-  let attempts: Attempt[] = [];
-  let results: Result[] = [];
-
-  if (auth.profile.role === "STUDENT") {
+  const isStudent = auth.profile.role === "STUDENT";
     const catalogQuery = new URLSearchParams({
       select: "id,code,title,description,default_cover_url,cover_path",
       is_active: "eq.true",
       order: "code.asc",
     });
-    catalogCourses = await serviceRequest<Course[]>("/rest/v1/intensive_courses?" + catalogQuery.toString());
-  }
+
+  // Independent requests can run together after authentication and device checks.
+  // Release maintenance still completes before the published results query.
+  const [enrollments, catalogCourses] = await Promise.all([
+    isStudent ? serviceRequest<Enrollment[]>("/rest/v1/intensive_enrollments?" + enrollQuery.toString()) : Promise.resolve([] as Enrollment[]),
+    isStudent ? serviceRequest<Course[]>("/rest/v1/intensive_courses?" + catalogQuery.toString()) : Promise.resolve([] as Course[]),
+    isStudent ? userRequest<number>(auth.accessToken, "/rest/v1/rpc/intensive_release_due_results", { method: "POST", body: "{}" }).catch(() => undefined) : Promise.resolve(undefined),
+  ]);
+
+  const courseIds = enrollments.map((item) => item.course_id);
+  let courses: Course[] = [];
+  let exams: Exam[] = [];
+  let sections: Section[] = [];
+  let attempts: Attempt[] = [];
+  let results: Result[] = [];
 
   if (auth.profile.role === "STUDENT" && courseIds.length) {
-    const courseQuery = new URLSearchParams({
-      select: "id,code,title,description,default_cover_url,cover_path",
-      id: "in.(" + courseIds.join(",") + ")",
-      is_active: "eq.true",
-      order: "code.asc",
-    });
-    courses = await serviceRequest<Course[]>("/rest/v1/intensive_courses?" + courseQuery.toString());
+    // The active catalog contains the identical course fields and sort order.
+    // Restrict it to current enrollments before returning student courses.
+    const enrolledCourseIds = new Set(courseIds);
+    courses = catalogCourses.filter((course) => enrolledCourseIds.has(course.id));
 
     const examQuery = new URLSearchParams({
       select: "id,course_id,title,category,starts_at,ends_at,duration_minutes,attempts_allowed,total_marks,status",
