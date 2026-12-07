@@ -2,7 +2,7 @@
 import Link from "next/link";
 
 import { useEffect, useMemo, useState } from "react";
-import WritingLab from "./WritingLab";
+import dynamic from "next/dynamic";
 import { NumoExamCard } from "@/app/components/NumoExamCard";
 import { SpellCheck, BookA, BookOpen, PenTool, ArrowUpRight } from "lucide-react";
 import { useParams } from "next/navigation";
@@ -23,6 +23,10 @@ import {
 import { intensiveFetch } from "@/lib/intensive/client";
 import StudentBackNavigation from "@/app/components/StudentBackNavigation";
 import { courseCover, courseVisual } from "@/lib/intensive/ui";
+
+const WritingLab = dynamic(() => import("./WritingLab"), {
+  loading: () => <div className="p-6 text-center text-sm font-bold text-[#1F2B5E]" role="status">جاري تحميل مختبر الكتابة...</div>,
+});
 
 type Course = {
   id: string;

@@ -21,3 +21,5 @@
 .card:has(.sections) .footer button{white-space:nowrap}
 .card:has(.sections) .top h3{margin-bottom:0}
 @media(max-width:360px){.card:has(.sections) .footer{flex-wrap:wrap}}
+
+@media (hover: none), (pointer: coarse) { .cw, .ccw { animation: none; } .card { transform: none; } }

@@ -203,10 +203,10 @@ export default function IntensivePortal() {
 
   useEffect(() => {
     const count = data?.catalogCourses?.length ?? data?.courses?.length ?? 0;
-    if (count < 2 || !carouselInView || carouselPaused) return;
+    if (count < 2 || !carouselInView || carouselPaused || window.matchMedia("(prefers-reduced-motion: reduce), (pointer: coarse)").matches) return;
 
     const timer = window.setInterval(() => {
-      setCarouselIndex((current) => (current + 1) % count);
+      if (!document.hidden) setCarouselIndex((current) => (current + 1) % count);
     }, 4600);
     return () => window.clearInterval(timer);
   }, [carouselInView, carouselPaused, data?.catalogCourses?.length, data?.courses?.length]);

@@ -92,11 +92,26 @@ export async function GET(request: NextRequest) {
       order: "code.asc",
     });
 
+  const settingsRequest = () => serviceRequest<Array<{
+    support_phone: string | null;
+    support_whatsapp: string | null;
+    support_website: string | null;
+    support_email: string | null;
+    timezone: string;
+  }>>(
+    "/rest/v1/intensive_settings?" + new URLSearchParams({
+      select: "support_phone,support_whatsapp,support_website,support_email,timezone",
+      id: "eq.true",
+      limit: "1",
+    }).toString(),
+  );
+
   // Independent requests can run together after authentication and device checks.
   // Release maintenance still completes before the published results query.
-  const [enrollments, catalogCourses] = await Promise.all([
+  const [enrollments, catalogCourses, settingsRows] = await Promise.all([
     isStudent ? serviceRequest<Enrollment[]>("/rest/v1/intensive_enrollments?" + enrollQuery.toString()) : Promise.resolve([] as Enrollment[]),
     isStudent ? serviceRequest<Course[]>("/rest/v1/intensive_courses?" + catalogQuery.toString()) : Promise.resolve([] as Course[]),
+    settingsRequest(),
     isStudent ? userRequest<number>(auth.accessToken, "/rest/v1/rpc/intensive_release_due_results", { method: "POST", body: "{}" }).catch(() => undefined) : Promise.resolve(undefined),
   ]);
 
@@ -151,19 +166,7 @@ export async function GET(request: NextRequest) {
     }
   }
 
-  const settingsRows = await serviceRequest<Array<{
-    support_phone: string | null;
-    support_whatsapp: string | null;
-    support_website: string | null;
-    support_email: string | null;
-    timezone: string;
-  }>>(
-    "/rest/v1/intensive_settings?" + new URLSearchParams({
-      select: "support_phone,support_whatsapp,support_website,support_email,timezone",
-      id: "eq.true",
-      limit: "1",
-    }).toString(),
-  );
+
 
   return NextResponse.json({
     ok: true,

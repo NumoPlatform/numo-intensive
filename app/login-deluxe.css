@@ -316,3 +316,7 @@
     will-change:auto;
   }
 }
+
+@media (hover: none), (pointer: coarse) {
+  .numo-login-featured-card { animation: none !important; transform: none !important; will-change: auto; }
+}
