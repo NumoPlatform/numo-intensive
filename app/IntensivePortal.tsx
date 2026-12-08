@@ -164,6 +164,9 @@ export default function IntensivePortal() {
     const response = await intensiveFetch("/api/dashboard", { cache: "no-store" });
     const payload = await response.json();
     if (!response.ok) throw new Error(payload.message || "تعذر تحميل حسابك.");
+    if (!payload?.profile || !Array.isArray(payload.courses) || !Array.isArray(payload.exams) || !Array.isArray(payload.sections) || !Array.isArray(payload.attempts) || !Array.isArray(payload.results)) {
+      if (payload?.profile?.role !== "ADMIN") throw new Error("تعذر تحميل بيانات الحساب. يرجى المحاولة مرة أخرى.");
+    }
     if (payload.profile?.role === "ADMIN") {
       window.location.replace("/admin");
       return;
@@ -193,6 +196,7 @@ export default function IntensivePortal() {
     const node = carouselRef.current;
     if (!node || stage !== "portal") return;
 
+    if (typeof IntersectionObserver !== "function") return;
     const observer = new IntersectionObserver(
       ([entry]) => setCarouselInView(entry.isIntersecting && entry.intersectionRatio >= 0.32),
       { threshold: [0, 0.32, 0.6] },
@@ -203,7 +207,7 @@ export default function IntensivePortal() {
 
   useEffect(() => {
     const count = data?.catalogCourses?.length ?? data?.courses?.length ?? 0;
-    if (count < 2 || !carouselInView || carouselPaused || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (count < 2 || !carouselInView || carouselPaused || (typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches)) return;
 
     const timer = window.setInterval(() => {
       if (!document.hidden) setCarouselIndex((current) => (current + 1) % count);
@@ -486,6 +490,7 @@ export default function IntensivePortal() {
 
   for (const attempt of data.attempts) {
     for (const [sectionId, progress] of Object.entries(attempt.section_progress ?? {})) {
+      if (!progress || typeof progress !== "object") continue;
       if (progress.completed_at) completedSectionIds.add(sectionId);
       if (progress.best_percentage !== undefined) {
         const score = Number(progress.best_percentage ?? 0);
@@ -501,8 +506,9 @@ export default function IntensivePortal() {
     .filter((item) => item.percentage !== null)
     .sort((a, b) => Number(b.percentage ?? 0) - Number(a.percentage ?? 0))[0];
 
-  const firstName = data.profile.full_name.trim().split(/\s+/)[0] || data.profile.full_name;
-  const initials = data.profile.full_name
+  const displayName = (typeof data.profile.full_name === "string" && data.profile.full_name.trim()) || data.profile.username || "طالب نمو";
+  const firstName = displayName.trim().split(/\s+/)[0] || displayName;
+  const initials = displayName
     .trim()
     .split(/\s+/)
     .slice(0, 2)
@@ -705,7 +711,7 @@ export default function IntensivePortal() {
                 {initials || "N"}
               </div>
               <div className="max-w-[150px] leading-tight">
-                <div className="truncate text-xs font-black">{data.profile.full_name}</div>
+                <div className="truncate text-xs font-black">{displayName}</div>
                 <div className="mt-1 truncate text-[10px] font-bold text-[#8b8f9f]" dir="ltr">
                   @{data.profile.username}
                 </div>
