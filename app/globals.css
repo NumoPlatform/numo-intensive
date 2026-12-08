@@ -1145,6 +1145,5 @@ textarea {
 /* Mobile performance: preserve the artwork and colors, avoid costly continuous compositing. */
 @media (hover: none), (pointer: coarse) {
   .numo-live-dot, .numo-orbit-ring, .numo-orbit-spark { animation: none !important; }
-  html:not(.numo-motion-forced) .numo-floating-cover { animation: none !important; transform: none !important; will-change: auto; }
   .intensive-glass, .deluxe-panel, .deluxe-stat-card { -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
