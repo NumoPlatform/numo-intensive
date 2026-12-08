@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { BRAND } from "@/lib/brand";
 import IntensivePortal from "./IntensivePortal";
 
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
   title: { absolute: "محاكي نُمو | NUMO Academic Simulator" },
   description: BRAND.metadataDescription,
