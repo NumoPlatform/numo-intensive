@@ -16,19 +16,25 @@ export default function NumoMotionOverride() {
   const [optedIn, setOptedIn] = useState(false);
 
   useEffect(() => {
+    if (typeof window.matchMedia !== "function") return;
     const query = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const accepted = window.localStorage.getItem(STORAGE_KEY) === "yes";
+    let accepted = false;
+    try { accepted = window.localStorage.getItem(STORAGE_KEY) === "yes"; } catch { /* Storage may be blocked; motion is optional. */ }
     document.documentElement.classList.toggle("numo-motion-forced", accepted);
     setOptedIn(accepted);
     setReducedMotion(query.matches);
 
     const onChange = () => setReducedMotion(query.matches);
-    query.addEventListener?.("change", onChange);
-    return () => query.removeEventListener?.("change", onChange);
+    if (typeof query.addEventListener === "function") {
+      query.addEventListener("change", onChange);
+      return () => query.removeEventListener("change", onChange);
+    }
+    query.addListener?.(onChange);
+    return () => query.removeListener?.(onChange);
   }, []);
 
   function enableMotion() {
-    window.localStorage.setItem(STORAGE_KEY, "yes");
+    try { window.localStorage.setItem(STORAGE_KEY, "yes"); } catch { /* Apply only for this page when storage is unavailable. */ }
     document.documentElement.classList.add("numo-motion-forced");
     setOptedIn(true);
   }
