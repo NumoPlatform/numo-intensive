@@ -203,7 +203,7 @@ export default function IntensivePortal() {
 
   useEffect(() => {
     const count = data?.catalogCourses?.length ?? data?.courses?.length ?? 0;
-    if (count < 2 || !carouselInView || carouselPaused || window.matchMedia("(prefers-reduced-motion: reduce), (pointer: coarse)").matches) return;
+    if (count < 2 || !carouselInView || carouselPaused || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     const timer = window.setInterval(() => {
       if (!document.hidden) setCarouselIndex((current) => (current + 1) % count);
